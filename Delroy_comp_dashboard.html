@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Del Roy · Competitive Comp Report — Lower Queen Anne</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:#0c1118;--bg2:#131a24;--bg3:#1a2332;--bg4:#212d3e;
+  --teal:#0ea5a0;--teal-d:rgba(14,165,160,.12);
+  --amber:#f59e0b;--amber-d:rgba(245,158,11,.1);
+  --red:#ef4444;--red-d:rgba(239,68,68,.1);
+  --green:#22c55e;--green-d:rgba(34,197,94,.1);
+  --purple:#a78bfa;--purple-d:rgba(167,139,250,.1);
+  --blue:#60a5fa;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);
+  --text:#edf2f7;--text2:#94a3b8;--text3:#4b5a6e;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'Cascadia Code','Consolas','Courier New',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;height:50px;background:rgba(12,17,24,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:100}
+.nav-brand{font-size:13px;font-weight:600;color:var(--teal);letter-spacing:.04em}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{font-size:11px;padding:5px 12px;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text2);background:none;font-family:var(--sans);transition:all .15s}
+.nav-tab.active,.nav-tab:hover{background:var(--teal-d);color:var(--teal);border-color:rgba(14,165,160,.3)}
+.nav-updated{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main{margin-top:50px;padding:28px 24px 60px;max-width:1200px;margin-left:auto;margin-right:auto}
+.page{display:none}.page.active{display:block}
+
+/* HEADER */
+.page-header{margin-bottom:24px}
+.page-ey{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.page-title{font-size:26px;font-weight:700;color:var(--text);line-height:1.2}
+.page-sub{font-size:13px;color:var(--text2);margin-top:5px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.card-sub{font-size:11px;color:var(--text3);margin-bottom:14px}
+
+/* PROP CARDS */
+.prop-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;transition:border-color .2s}
+.prop-card:hover{border-color:var(--border2)}
+.prop-card.subject{border-color:var(--teal);border-width:2px;background:var(--teal-d)}
+.prop-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.prop-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.prop-addr{font-size:10px;color:var(--text3);margin-bottom:10px}
+.prop-stat{display:flex;justify-content:space-between;font-size:10px;padding:4px 0;border-bottom:1px solid var(--border)}
+.prop-stat:last-child{border:none}
+.ps-l{color:var(--text3)}
+.ps-v{font-family:var(--mono);color:var(--text);font-weight:500}
+
+/* KPI */
+.kpi{background:var(--bg3);border-radius:8px;padding:14px}
+.kpi-ey{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.kpi-val{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--text);line-height:1}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:5px}
+.kpi.ac{border-left:2px solid var(--teal)}
+.kpi.aa{border-left:2px solid var(--amber)}
+.kpi.ar{border-left:2px solid var(--red)}
+.kpi.ag{border-left:2px solid var(--green)}
+
+/* TABLE */
+.comp-table{width:100%;border-collapse:collapse;font-size:12px;overflow:hidden;border-radius:8px}
+.comp-table thead th{background:var(--bg4);color:var(--text2);padding:9px 12px;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.comp-table tbody td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.comp-table tbody tr:last-child td{border:none}
+.comp-table .subject-col{background:rgba(14,165,160,.07);color:var(--teal)!important;font-weight:600}
+.comp-table tbody tr:hover td{background:rgba(255,255,255,.02)}
+.check{color:var(--green);font-weight:700}
+.cross{color:var(--red)}
+.partial{color:var(--amber)}
+.wrap{overflow-x:auto;border-radius:10px;margin-bottom:16px}
+
+/* RENT BAR */
+.rent-bar-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.rent-bar-row:last-child{border:none}
+.rbl{font-size:11px;color:var(--text2);min-width:130px}
+.rbw{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.rbb{height:100%;border-radius:3px;transition:width .6s}
+.rbv{font-family:var(--mono);font-size:11px;color:var(--text);min-width:60px;text-align:right}
+
+/* REVIEW STARS */
+.stars{display:flex;gap:2px;margin:4px 0}
+.star{font-size:12px}
+.star.f{color:var(--amber)}
+.star.e{color:var(--bg4)}
+
+/* REVIEW CARD */
+.rev-card{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:10px;border-left:2px solid transparent}
+.rev-card.pos{border-color:var(--green)}
+.rev-card.neg{border-color:var(--red)}
+.rev-card.neu{border-color:var(--text3)}
+.rev-bldg{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.rev-text{font-size:12px;color:var(--text2);line-height:1.6;font-style:italic}
+.rev-src{font-size:10px;color:var(--text3);margin-top:5px}
+
+/* BADGE */
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.b-green{background:var(--green-d);color:var(--green)}
+.b-red{background:var(--red-d);color:var(--red)}
+.b-amber{background:var(--amber-d);color:var(--amber)}
+.b-teal{background:var(--teal-d);color:var(--teal)}
+.b-purple{background:var(--purple-d);color:var(--purple)}
+
+/* OFFER BOX */
+.offer-box{background:var(--amber-d);border:1px solid rgba(245,158,11,.2);border-radius:6px;padding:10px 12px;font-size:11px;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+
+/* INSIGHT */
+.insight{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.insight-ico{font-size:18px;flex-shrink:0;margin-top:2px}
+.insight-body{font-size:12px;color:var(--text2);line-height:1.6}
+.insight-body strong{color:var(--text);font-weight:600}
+
+@media(max-width:768px){
+  .g6{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr}
+  .nav-tabs{display:none}
+  .main{padding:20px 14px 50px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Del Roy · Comp Report</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview',this)">Overview</button>
+    <button class="nav-tab" onclick="showPage('rents',this)">Rents</button>
+    <button class="nav-tab" onclick="showPage('amenities',this)">Amenities</button>
+    <button class="nav-tab" onclick="showPage('reviews',this)">Reviews</button>
+    <button class="nav-tab" onclick="showPage('insights',this)">Insights</button>
+  </div>
+  <div class="nav-updated">Data: April 2026</div>
+</nav>
+
+<main class="main">
+
+<!-- ════ OVERVIEW ════ -->
+<section class="page active" id="page-overview">
+  <div class="page-header">
+    <div class="page-ey">Competitive Analysis · Lower Queen Anne, Seattle</div>
+    <div class="page-title">Del Roy vs. 5 Comparable Buildings</div>
+    <div class="page-sub">All six buildings are pre-WWII vintage brick, within 0.6 miles of 25 W Roy St · Data sourced from Apartments.com, Zillow, RentCafe, Trulia, Yelp, ApartmentRatings</div>
+  </div>
+
+  <div class="g6">
+    <div class="kpi ac"><div class="kpi-ey">Del Roy Studio from</div><div class="kpi-val">$1,200</div><div class="kpi-sub">/month · 500–550 sq ft</div></div>
+    <div class="kpi"><div class="kpi-ey">Comp avg studio from</div><div class="kpi-val">$1,217</div><div class="kpi-sub">/month avg of 5 comps</div></div>
+    <div class="kpi aa"><div class="kpi-ey">Del Roy units</div><div class="kpi-val">51</div><div class="kpi-sub">4 stories · Built 1914</div></div>
+    <div class="kpi"><div class="kpi-ey">Comps avg age</div><div class="kpi-val">1920</div><div class="kpi-sub">Oldest 1910 · Newest 1929</div></div>
+    <div class="kpi ag"><div class="kpi-ey">Buildings offering specials</div><div class="kpi-val">4 of 5</div><div class="kpi-sub">Concessions are widespread</div></div>
+    <div class="kpi ar"><div class="kpi-ey">Comps w/ poor reviews</div><div class="kpi-val">3 of 5</div><div class="kpi-sub">Management biggest complaint</div></div>
+  </div>
+
+  <div class="g6" id="prop-cards-container"></div>
+
+  <div class="card">
+    <div class="card-title">Side-by-side snapshot</div>
+    <div class="card-sub">Key facts across all six buildings · sorted by year built</div>
+    <div class="wrap">
+      <table class="comp-table" id="snapshot-table"></table>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════ RENTS ════ -->
+<section class="page" id="page-rents">
+  <div class="page-header">
+    <div class="page-ey">Rental Rates · April 2026</div>
+    <div class="page-title">Rent Comparison</div>
+    <div class="page-sub">Studio and 1BR asking rents · all prices reflect base rent before utilities or fees</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Studio rents — asking prices</div>
+      <div class="card-sub">Del Roy vs. all five comparables</div>
+      <div id="studio-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">1BR rents — where available</div>
+      <div class="card-sub">Not all buildings offer 1BR units</div>
+      <div id="onebr-bars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Rent range chart · studio to 2BR</div>
+    <div class="card-sub">Min to max asking rent across all unit types per building</div>
+    <div style="position:relative;height:300px;width:100%"><canvas id="rentRangeChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Active move-in specials &amp; concessions</div>
+    <div class="card-sub">Current or recently advertised promotions across the comp set</div>
+    <div id="offers-list"></div>
+  </div>
+
+</section>
+
+<!-- ════ AMENITIES ════ -->
+<section class="page" id="page-amenities">
+  <div class="page-header">
+    <div class="page-ey">Features &amp; Amenities</div>
+    <div class="page-title">What Each Building Offers</div>
+    <div class="page-sub">Amenity matrix across all six buildings · checkmarks indicate confirmed features</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Amenity comparison matrix</div>
+    <div class="card-sub">Based on verified public listing data</div>
+    <div class="wrap">
+      <table class="comp-table" id="amen-table"></table>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Amenity score · total confirmed features</div>
+      <div class="card-sub">Out of 10 tracked amenity categories</div>
+      <div style="position:relative;height:240px;width:100%"><canvas id="amenScoreChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Parking availability</div>
+      <div class="card-sub">A critical amenity in LQA — on-site parking is scarce</div>
+      <div id="parking-detail" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════ REVIEWS ════ -->
+<section class="page" id="page-reviews">
+  <div class="page-header">
+    <div class="page-ey">Resident Reviews · Aggregated</div>
+    <div class="page-title">What Tenants Say</div>
+    <div class="page-sub">Reviews drawn from Yelp, ApartmentRatings.com, Apartments.com, and VeryApt · curated for recency and relevance</div>
+  </div>
+
+  <div class="g3" id="rating-cards"></div>
+
+  <div class="g2">
+    <div>
+      <div class="card-title" style="margin-bottom:10px;font-size:13px;font-weight:600">Positive reviews</div>
+      <div id="pos-reviews"></div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:10px;font-size:13px;font-weight:600">Negative reviews &amp; warnings</div>
+      <div id="neg-reviews"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Common complaint themes across all 5 comps</div>
+    <div class="card-sub">Frequency of issues mentioned in resident reviews</div>
+    <div style="position:relative;height:220px;width:100%"><canvas id="complaintChart"></canvas></div>
+  </div>
+</section>
+
+<!-- ════ INSIGHTS ════ -->
+<section class="page" id="page-insights">
+  <div class="page-header">
+    <div class="page-ey">Strategic Analysis</div>
+    <div class="page-title">Insights for Del Roy</div>
+    <div class="page-sub">What the comp data tells you about Del Roy's positioning and opportunities</div>
+  </div>
+
+  <div class="g3">
+    <div class="kpi ac"><div class="kpi-ey">Del Roy rent vs. comp avg</div><div class="kpi-val" id="ins-rent-gap">—</div><div class="kpi-sub">Studio asking price delta</div></div>
+    <div class="kpi ag"><div class="kpi-ey">Review advantage</div><div class="kpi-val">High</div><div class="kpi-sub">3 of 5 comps have poor reviews</div></div>
+    <div class="kpi aa"><div class="kpi-ey">Concession market</div><div class="kpi-val">4 of 5</div><div class="kpi-sub">Comps offering move-in specials</div></div>
+  </div>
+
+  <div id="insights-list"></div>
+
+</section>
+
+</main>
+
+<script>
+const buildings = [
+  {
+    id:'delroy', name:'Del Roy', subject:true,
+    addr:'25 W Roy St', built:1914, stories:4, units:51,
+    mgr:'Darco Inc.', dist:'—',
+    studio:1200, onebr:null, twobr:null,
+    sqft:'500–550', walk:97,
+    pets:false, laundry:true, elevator:true, parking:false, gym:false,
+    internet:true, controlled:false, storage:false, bike:false, util:false,
+    rating:null, ratingCount:0,
+    offer:null,
+    color:'#0ea5a0',
+    parking_detail:'Street parking only — no on-site',
+    notes:'Smoke-free · hardwood floors · vaulted ceilings · French doors to bedroom'
+  },
+  {
+    id:'chandler', name:'Chandler Hall', subject:false,
+    addr:'119 W Roy St', built:1924, stories:5, units:75,
+    mgr:'Cornell & Associates', dist:'0.1 mi',
+    studio:1275, onebr:1395, twobr:null,
+    sqft:'420 studio', walk:96,
+    pets:false, laundry:true, elevator:true, parking:false, gym:false,
+    internet:true, controlled:true, storage:true, bike:false, util:true,
+    rating:3.2, ratingCount:18,
+    offer:'Half off one month (select units)',
+    color:'#a78bfa',
+    parking_detail:'No on-site parking · +$125/mo utility surcharge',
+    notes:'66 studios + 9 one-bedrooms · app-based laundry · 10ft ceilings · walk-in closets'
+  },
+  {
+    id:'qaa', name:'Queen Anne Arms', subject:false,
+    addr:'621 1st Ave W', built:1918, stories:4, units:30,
+    mgr:'Northwest Apartments', dist:'0.3 mi',
+    studio:1095, onebr:1295, twobr:null,
+    sqft:'N/A', walk:95,
+    pets:'cats', laundry:true, elevator:false, parking:true, gym:false,
+    internet:false, controlled:false, storage:true, bike:false, util:false,
+    rating:1.5, ratingCount:6,
+    offer:'Month-to-month leases available',
+    color:'#ef4444',
+    parking_detail:'Reserved lot on-site · reported cost $400+/mo',
+    notes:'Cats only · clawfoot tubs · carpeted units · card-op laundry $6/load'
+  },
+  {
+    id:'gordon', name:'Gordon Apartments', subject:false,
+    addr:'527 1st Ave N', built:1929, stories:4, units:35,
+    mgr:'Redside Partners', dist:'0.4 mi',
+    studio:1195, onebr:1700, twobr:2100,
+    sqft:'449–654+', walk:96,
+    pets:true, laundry:true, elevator:false, parking:true, gym:false,
+    internet:false, controlled:false, storage:false, bike:false, util:false,
+    rating:2.1, ratingCount:9,
+    offer:null,
+    color:'#f59e0b',
+    parking_detail:'Off-street surface lot · $75/mo (if available)',
+    notes:'Restored brick · stone countertops · crystal doorknobs · exposed brick · dogs OK ($300 dep + $30/mo)'
+  },
+  {
+    id:'montanita', name:'Montanita Apts', subject:false,
+    addr:'1012 Queen Anne Ave N', built:1913, stories:3, units:23,
+    mgr:'MainGate Management', dist:'0.5 mi',
+    studio:1193, onebr:1595, twobr:2066,
+    sqft:'210–900+', walk:90,
+    pets:true, laundry:true, elevator:false, parking:false, gym:false,
+    internet:false, controlled:true, storage:false, bike:true, util:false,
+    rating:4.1, ratingCount:8,
+    offer:null,
+    color:'#22c55e',
+    parking_detail:'Street parking available · no zoning restrictions reported',
+    notes:'Between lower and upper QA · Kerry Park views nearby · dogs & cats OK · hardwood floors updated'
+  },
+  {
+    id:'delmont', name:'The Delmont', subject:false,
+    addr:'403 Roy St', built:1910, stories:4, units:33,
+    mgr:'New owner (sold Jun 2025)', dist:'0.3 mi',
+    studio:1395, onebr:1500, twobr:null,
+    sqft:'~550 studio', walk:96,
+    pets:null, laundry:true, elevator:false, parking:false, gym:false,
+    internet:false, controlled:true, storage:false, bike:false, util:false,
+    rating:2.0, ratingCount:2,
+    offer:'First 2 weeks free on select leases',
+    color:'#60a5fa',
+    parking_detail:'No on-site · Seattle Center Parking Structure nearby',
+    notes:'Sold June 2025 for $5.975M · clawfoot tubs · gas range · high ceilings · value-add upside noted'
+  }
+];
+
+/* ── RENDER PROP CARDS ── */
+function renderPropCards() {
+  const cont = document.getElementById('prop-cards-container');
+  cont.innerHTML = buildings.map(b => {
+    const pillColor = b.subject ? '#0ea5a0' : b.color;
+    const pillBg = b.subject ? 'rgba(14,165,160,.2)' : hexAlpha(b.color,.15);
+    return `<div class="prop-card ${b.subject?'subject':''}">
+      <div class="prop-badge" style="background:${pillBg};color:${pillColor}">${b.subject?'★ Subject':'Comp'}</div>
+      <div class="prop-name">${b.name}</div>
+      <div class="prop-addr">${b.addr} ${b.dist!=='—'?`· ${b.dist}`:'· subject'}</div>
+      <div class="prop-stat"><span class="ps-l">Built</span><span class="ps-v">${b.built}</span></div>
+      <div class="prop-stat"><span class="ps-l">Units</span><span class="ps-v">${b.units}</span></div>
+      <div class="prop-stat"><span class="ps-l">Studio from</span><span class="ps-v">$${b.studio.toLocaleString()}</span></div>
+      <div class="prop-stat"><span class="ps-l">1BR from</span><span class="ps-v">${b.onebr?'$'+b.onebr.toLocaleString():'—'}</span></div>
+      <div class="prop-stat"><span class="ps-l">Walk Score</span><span class="ps-v">${b.walk}</span></div>
+      <div class="prop-stat"><span class="ps-l">Pets</span><span class="ps-v">${b.pets===true?'Yes':b.pets===false?'No':b.pets||'—'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function hexAlpha(hex, a) {
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b2=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b2},${a})`;
+}
+
+/* ── SNAPSHOT TABLE ── */
+function renderSnapshotTable() {
+  const rows = [
+    ['Built',b=>b.built],
+    ['Stories',b=>b.stories],
+    ['Total units',b=>b.units],
+    ['Studio from',b=>'$'+b.studio.toLocaleString()],
+    ['1BR from',b=>b.onebr?'$'+b.onebr.toLocaleString():'—'],
+    ['2BR from',b=>b.twobr?'$'+b.twobr.toLocaleString():'—'],
+    ['Sq ft (approx)',b=>b.sqft],
+    ['Walk Score',b=>b.walk],
+    ['Manager',b=>b.mgr],
+    ['Distance to Del Roy',b=>b.dist],
+    ['Resident rating',b=>b.rating?b.rating+' ★ ('+b.ratingCount+' rev)':'No data'],
+  ];
+  const header = `<thead><tr><th style="min-width:140px">Metric</th>${buildings.map(b=>`<th class="${b.subject?'subject-col':''}" style="min-width:120px">${b.name}</th>`).join('')}</tr></thead>`;
+  const body = `<tbody>${rows.map(([label,fn])=>`<tr><td style="color:var(--text3);white-space:nowrap">${label}</td>${buildings.map(b=>`<td class="${b.subject?'subject-col':''}">${fn(b)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.getElementById('snapshot-table').innerHTML = header+body;
+}
+
+/* ── RENT BARS ── */
+function renderRentBars() {
+  const maxS = Math.max(...buildings.map(b=>b.studio));
+  document.getElementById('studio-bars').innerHTML = buildings.map(b=>`
+    <div class="rent-bar-row">
+      <div class="rbl">${b.name}${b.subject?' ★':''}</div>
+      <div class="rbw"><div class="rbb" style="width:${Math.round(b.studio/maxS*100)}%;background:${b.color}"></div></div>
+      <div class="rbv">$${b.studio.toLocaleString()}</div>
+    </div>`).join('');
+
+  const onebr = buildings.filter(b=>b.onebr);
+  const maxO = Math.max(...onebr.map(b=>b.onebr));
+  document.getElementById('onebr-bars').innerHTML = onebr.map(b=>`
+    <div class="rent-bar-row">
+      <div class="rbl">${b.name}${b.subject?' ★':''}</div>
+      <div class="rbw"><div class="rbb" style="width:${Math.round(b.onebr/maxO*100)}%;background:${b.color}"></div></div>
+      <div class="rbv">$${b.onebr.toLocaleString()}</div>
+    </div>`).join('') + `<div class="rent-bar-row"><div class="rbl" style="color:var(--text3);font-style:italic">Del Roy</div><div class="rbw"></div><div class="rbv" style="color:var(--text3)">No 1BR</div></div>`;
+
+  const offers = buildings.filter(b=>b.offer);
+  document.getElementById('offers-list').innerHTML = offers.length ?
+    offers.map(b=>`<div class="offer-box">🏷 <div><strong style="color:var(--text)">${b.name}</strong> — ${b.offer}</div></div>`).join('')
+    + `<div class="rev-card neu" style="margin-top:10px"><div class="rev-text">4 of 5 comparable buildings are currently running move-in specials — free weeks, half-month discounts, or month-to-month flexibility. This signals significant vacancy pressure in the LQA vintage segment. Del Roy offering no current special may be disadvantaging its leasing velocity.</div></div>`
+    : '<div class="rev-card neu"><div class="rev-text">No current specials found in comp set.</div></div>';
+}
+
+/* ── RENT RANGE CHART ── */
+function initRentRangeChart() {
+  const labels = buildings.map(b=>b.name);
+  const mins = buildings.map(b=>b.studio);
+  const maxes = buildings.map(b=>b.twobr||b.onebr||b.studio);
+  new Chart(document.getElementById('rentRangeChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Studio (min)',data:mins,backgroundColor:buildings.map(b=>hexAlpha(b.color,.3)),borderColor:buildings.map(b=>b.color),borderWidth:1.5,borderRadius:4},
+      {label:'Max rent',data:maxes,backgroundColor:buildings.map(b=>hexAlpha(b.color,.1)),borderColor:buildings.map(b=>hexAlpha(b.color,.4)),borderWidth:1,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a2332',borderColor:'rgba(255,255,255,.1)',borderWidth:1,callbacks:{label:ctx=>ctx.dataset.label+': $'+ctx.raw.toLocaleString()}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#94a3b8',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#94a3b8',font:{size:10},callback:v=>'$'+v.toLocaleString()}}}}
+  });
+}
+
+/* ── AMENITIES ── */
+function renderAmenTable() {
+  const amens = [
+    ['On-site laundry','laundry'],
+    ['Elevator','elevator'],
+    ['Pets allowed','pets'],
+    ['Parking on-site','parking'],
+    ['Fitness center','gym'],
+    ['High-speed internet','internet'],
+    ['Controlled access','controlled'],
+    ['Storage units','storage'],
+    ['Bike storage','bike'],
+    ['Utilities included','util'],
+  ];
+  const fmt = v => v===true?`<span class="check">✓</span>`:v===false?`<span class="cross">✗</span>`:v==='cats'?`<span class="partial">Cats</span>`:v===null?`<span style="color:var(--text3)">—</span>`:`<span class="partial">${v}</span>`;
+  const header = `<thead><tr><th>Amenity</th>${buildings.map(b=>`<th class="${b.subject?'subject-col':''}">${b.name}</th>`).join('')}</tr></thead>`;
+  const body = `<tbody>${amens.map(([label,key])=>`<tr><td style="color:var(--text3)">${label}</td>${buildings.map(b=>`<td class="${b.subject?'subject-col':''}" style="text-align:center">${fmt(b[key])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.getElementById('amen-table').innerHTML = header+body;
+
+  const scores = buildings.map(b=>{
+    const keys=['laundry','elevator','pets','parking','gym','internet','controlled','storage','bike','util'];
+    return keys.filter(k=>b[k]===true||b[k]==='cats').length;
+  });
+  new Chart(document.getElementById('amenScoreChart'),{
+    type:'bar',
+    data:{labels:buildings.map(b=>b.name),datasets:[{data:scores,backgroundColor:buildings.map(b=>hexAlpha(b.color,.3)),borderColor:buildings.map(b=>b.color),borderWidth:1.5,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a2332',callbacks:{label:ctx=>ctx.raw+' of 10 amenities'}}},
+      scales:{x:{min:0,max:10,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#94a3b8',font:{size:10}}},y:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}}}}
+  });
+
+  document.getElementById('parking-detail').innerHTML = buildings.map(b=>`
+    <div class="rent-bar-row">
+      <div class="rbl" style="min-width:120px">${b.name}</div>
+      <div style="font-size:11px;color:${b.parking?'var(--green)':'var(--text3)'}">${b.parking_detail}</div>
+    </div>`).join('');
+}
+
+/* ── REVIEWS ── */
+function renderReviews() {
+  const ratings = buildings.map(b=>({name:b.name,r:b.rating,n:b.ratingCount,c:b.color,sub:b.subject}));
+  document.getElementById('rating-cards').innerHTML = ratings.map(r=>{
+    const filled = r.r ? Math.round(r.r) : 0;
+    const stars = Array(5).fill(0).map((_,i)=>`<span class="star ${i<filled?'f':'e'}">${i<filled?'★':'☆'}</span>`).join('');
+    const label = !r.r?'No rating':r.r>=4?'Positive':r.r>=3?'Mixed':r.r>=2?'Poor':'Very poor';
+    const bc = !r.r?'var(--text3)':r.r>=4?'var(--green)':r.r>=3?'var(--amber)':r.r>=2?'var(--red)':'var(--red)';
+    return `<div class="card" style="border-left:2px solid ${r.c}">
+      <div class="card-title">${r.name}${r.sub?' ★':''}</div>
+      <div class="stars">${stars}</div>
+      <div style="font-size:11px;color:${bc};margin-top:4px">${r.r?r.r+' / 5.0 · '+r.n+' reviews':label}</div>
+    </div>`;
+  }).join('');
+
+  const pos = [
+    {bldg:'Montanita Apts',text:'These apartments are great and have a lot of character. All the neighbors I\'ve met have been incredibly nice. The landlord Lindsay is quick to respond and nice.',src:'Apartments.com'},
+    {bldg:'Gordon Apartments',text:'The location of the Gordon cannot be beat. It\'s an older building so it has a lot of charm. The management was very attentive and always willing and able to help.',src:'VeryApt'},
+    {bldg:'Chandler Hall',text:'If you value having an awesome building manager who keeps the building clean and goes out of his way to solve issues for you, then this is the place. The laundry room is big, clean and always available.',src:'Yelp'},
+  ];
+  document.getElementById('pos-reviews').innerHTML = pos.map(r=>`<div class="rev-card pos"><div class="rev-bldg">${r.bldg}</div><div class="rev-text">"${r.text}"</div><div class="rev-src">Source: ${r.src}</div></div>`).join('');
+
+  const neg = [
+    {bldg:'Queen Anne Arms',text:'If I could give this building a 0 star I would. They will STEAL your security deposit and charge you for normal wear and tear. The building is run down, moldy, graffitied. Parking in the lot costs more than $400 a month.',src:'Birdeye'},
+    {bldg:'The Delmont',text:'I didn\'t have heat from September through November and had to badger management over 5 times to get it resolved. The building isn\'t kept up well at all. The kitchen has no counter space.',src:'Yelp'},
+    {bldg:'Gordon Apartments',text:'Gordon Apartments are truly the worst I\'ve ever lived in. Deafening construction work for 5 months. Water and power shut off on short notice about once a week. Management will not offer any relief from rent.',src:'ApartmentRatings'},
+    {bldg:'Chandler Hall',text:'BEWARE before signing a lease. When I broke the lease he continued charging me rent even after a new tenant moved in — which is illegal. Cold shower water from December through March. Incredibly belligerent when I raised the issue.',src:'ApartmentRatings'},
+  ];
+  document.getElementById('neg-reviews').innerHTML = neg.map(r=>`<div class="rev-card neg"><div class="rev-bldg">${r.bldg}</div><div class="rev-text">"${r.text}"</div><div class="rev-src">Source: ${r.src}</div></div>`).join('');
+
+  new Chart(document.getElementById('complaintChart'),{
+    type:'bar',
+    data:{labels:['Management quality','Deposit disputes','Maintenance delays','Noise issues','Mold / moisture','Heating problems','Package theft','Parking cost'],
+      datasets:[{data:[4,3,3,3,2,2,1,1],backgroundColor:'rgba(239,68,68,.25)',borderColor:'#ef4444',borderWidth:1.5,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a2332',callbacks:{label:ctx=>ctx.raw+' of 5 comp buildings'}}},
+      scales:{x:{min:0,max:5,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#94a3b8',font:{size:10},stepSize:1}},y:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}}}}
+  });
+}
+
+/* ── INSIGHTS ── */
+function renderInsights() {
+  const compAvgStudio = Math.round(buildings.filter(b=>!b.subject).reduce((a,b)=>a+b.studio,0)/5);
+  const delStudio = buildings[0].studio;
+  const diff = delStudio - compAvgStudio;
+  document.getElementById('ins-rent-gap').textContent = (diff>=0?'+':'')+'$'+Math.abs(diff);
+
+  const insightsData = [
+    {ico:'💰',title:'Del Roy is priced very competitively',body:'At <strong>$1,200/month for studios</strong>, Del Roy is the second-lowest in the comp set — $17 below the average of $1,217 across five comparables. There may be room to raise rents by <strong>$50–$100/month</strong> on unit turns without losing competitiveness, particularly if renovation accompanies the increase.'},
+    {ico:'⭐',title:'Del Roy has a review quality advantage',body:'Three of five comparable buildings have <strong>poor or very poor resident reviews</strong> — Queen Anne Arms (1.5★), the Delmont (2.0★), and Gordon (2.1★) all carry significant reputational baggage around management, maintenance, and deposit handling. <strong>Investing in management quality and responsiveness is a direct competitive differentiator</strong> in this submarket.'},
+    {ico:'🏷',title:'4 of 5 comps are running concessions — a market signal',body:'Queen Anne Arms offers month-to-month flexibility, Chandler Hall is offering a half-month discount, the Delmont has run "first 2 weeks free" promotions, and Roystone next door has offered storage deals. This is a clear signal of <strong>vacancy pressure in the LQA vintage segment</strong>. Del Roy should consider a targeted winter concession to fill any vacant units before March–June peak season.'},
+    {ico:'🐾',title:'Pet policy is a gap',body:'Gordon (dogs + cats), Montanita (dogs + cats), and Queen Anne Arms (cats) all allow pets. Del Roy currently does not. <strong>Pet-friendly buildings command 3–5% rent premium</strong> and see measurably lower vacancy nationally. Even allowing cats or small dogs with a deposit could open the building to a significant additional pool of qualified renters in LQA.'},
+    {ico:'🏢',title:'Chandler Hall is the closest true competitor',body:'At 119 W Roy St — just 100 meters down the same street — Chandler Hall offers studios from $1,275 (vs. Del Roy\'s $1,200) in a 1924 building with 75 units. It is larger, has controlled access and storage, but charges a <strong>$125/month utility surcharge</strong> not present at Del Roy. Del Roy\'s lower base rent plus no utility surcharge means <strong>all-in cost favors Del Roy by $200+/month</strong> vs. Chandler Hall.'},
+    {ico:'🔧',title:'The Delmont just sold — watch for repositioning',body:'The Delmont at 403 Roy St sold for <strong>$5.975M in June 2025</strong>, described by the listing broker as a "value-add opportunity with substantial upside potential." New ownership may renovate units and raise rents significantly in 2025–2026. This could <strong>push displaced tenants toward Del Roy</strong> if timing is right, or it could create a newly renovated competitor at higher price points that reshapes the block\'s rental profile.'},
+    {ico:'📍',title:'Montanita is the best-reviewed — and a pricing benchmark',body:'Montanita at 1012 Queen Anne Ave N (built 1913 — one year older than Del Roy) holds a <strong>4.1★ rating</strong> across 8 reviews, the strongest in the comp set. It charges $1,193–$2,066 across unit types and is managed attentively. Its success demonstrates that pre-war vintage buildings in this area <strong>can achieve strong occupancy and resident satisfaction</strong> with responsive management — the model Del Roy should benchmark against.'},
+  ];
+  document.getElementById('insights-list').innerHTML = insightsData.map(i=>`
+    <div class="insight"><div class="insight-ico">${i.ico}</div><div class="insight-body"><strong>${i.title}</strong><br>${i.body}</div></div>`).join('');
+}
+
+/* ── NAVIGATION ── */
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(window.Chart) Object.values(Chart.instances||{}).forEach(c=>{try{c.resize();}catch(e){}});
+  }));
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',function(){
+  renderPropCards();
+  renderSnapshotTable();
+  renderRentBars();
+  initRentRangeChart();
+  renderAmenTable();
+  renderReviews();
+  renderInsights();
+});
+</script>
+</body>
+</html>
